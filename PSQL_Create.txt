@@ -1,0 +1,110 @@
+CREATE TABLE cliente (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    cpf_cnpj VARCHAR(18) NOT NULL UNIQUE,
+    telefone VARCHAR(15) NOT NULL,
+    email VARCHAR(100)
+);
+
+CREATE TABLE provedor (
+    id SERIAL PRIMARY KEY,
+    cnpj VARCHAR(18) NOT NULL UNIQUE,
+    razao_social VARCHAR(100) NOT NULL UNIQUE,
+    telefone VARCHAR(15) NOT NULL,
+    email VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE endereco_cliente (
+    id SERIAL PRIMARY KEY,
+    cep VARCHAR(9) NOT NULL,
+    rua VARCHAR(100) NOT NULL,
+    numero VARCHAR(10) NOT NULL,
+    bairro VARCHAR(50) NOT NULL,
+    cidade VARCHAR(50) NOT NULL,
+    estado CHAR(2) NOT NULL,
+    referencia VARCHAR(100),
+    id_cliente INT NOT NULL,
+    CONSTRAINT endereco_cliente
+        FOREIGN KEY (id_cliente)
+        REFERENCES cliente(id)
+);
+
+CREATE TABLE endereco_provedor (
+    id SERIAL PRIMARY KEY,
+    cep VARCHAR(9) NOT NULL,
+    rua VARCHAR(100) NOT NULL,
+    numero VARCHAR(10) NOT NULL,
+    bairro VARCHAR(50) NOT NULL,
+    cidade VARCHAR(50) NOT NULL,
+    estado CHAR(2) NOT NULL,
+    referencia VARCHAR(100),
+    id_provedor INT NOT NULL,
+    CONSTRAINT endereco_provedor
+        FOREIGN KEY (id_provedor)
+        REFERENCES provedor(id)
+);
+
+CREATE TABLE plano (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    velocidade_download INT NOT NULL,
+    velocidade_upload INT NOT NULL,
+    valor_mensal NUMERIC(10,2) NOT NULL,
+    id_provedor INT NOT NULL,
+    CONSTRAINT plano_provedor
+        FOREIGN KEY (id_provedor)
+        REFERENCES provedor(id)
+);
+
+CREATE TABLE contrato (
+    id SERIAL PRIMARY KEY,
+    status VARCHAR(20) NOT NULL,
+    fidelidade VARCHAR(10),
+    data_inicio DATE NOT NULL,
+    data_fim DATE,
+    endereco_instalacao VARCHAR(200) NOT NULL,
+    id_cliente INT NOT NULL,
+    id_plano INT NOT NULL,
+    CONSTRAINT contrato_cliente
+        FOREIGN KEY (id_cliente)
+        REFERENCES cliente(id),
+    CONSTRAINT contrato_plano
+        FOREIGN KEY (id_plano)
+        REFERENCES plano(id)
+);
+
+CREATE TABLE fatura (
+    id SERIAL PRIMARY KEY,
+    data_vencimento DATE NOT NULL,
+    data_pagamento DATE,
+    valor NUMERIC(10,2) NOT NULL,
+    status VARCHAR(20) NOT NULL,
+    id_contrato INT NOT NULL,
+    CONSTRAINT fatura_contrato
+        FOREIGN KEY (id_contrato)
+        REFERENCES contrato(id)
+);
+
+CREATE TABLE tecnico (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    telefone VARCHAR(15),
+    email VARCHAR(100)
+);
+
+CREATE TABLE chamado_tecnico (
+    id SERIAL PRIMARY KEY,
+    tipo_problema VARCHAR(100) NOT NULL,
+    descricao TEXT,
+    status VARCHAR(20) NOT NULL,
+    data_abertura DATE NOT NULL,
+    data_fechamento DATE,
+    id_cliente INT NOT NULL,
+    id_tecnico INT NOT NULL,
+    CONSTRAINT chamado_cliente
+        FOREIGN KEY (id_cliente)
+        REFERENCES cliente(id),
+    CONSTRAINT chamado_tecnico_fk
+        FOREIGN KEY (id_tecnico)
+        REFERENCES tecnico(id)
+);
