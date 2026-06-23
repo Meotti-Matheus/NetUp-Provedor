@@ -205,6 +205,17 @@ Roteiro trabalho/Relatorio1.sql
 
 Após a execução dos scripts, o banco estará pronto para utilização.
 
+## Descrição dos relatórios/consultas previstos pelo modelo de negócio
+
+Relatório 1 (ORDER BY / WHERE): Listar todos os clientes com plano ativo cuja fatura vence nos próximos 10 dias, apresentando o nome do cliente, o CPF, o endereço, o nome do plano contratado, a velocidade de conexão e a data de vencimento. Ordenar pela data de vencimento crescente.
+
+Relatório 2 (JOIN): Listar os chamados técnicos abertos nos últimos 30 dias com status 'Aberto' ou 'Em Andamento', exibindo o número do chamado, o nome do cliente, o endereço, o tipo de problema relatado, o nome do técnico responsável e a data de abertura. Ordenar pela data de abertura crescente.
+
+Relatório 3 (JOIN): Listar os clientes com seus respectivos planos de internet contratados, exibindo o nome do cliente, o CPF, o endereço de instalação, o nome do plano, a velocidade de download, a velocidade de upload e o valor mensal. Ordenar pelo nome do plano e, em seguida, pelo nome do cliente.
+
+Relatório 4 (Sumarização): Para cada plano de internet, apresentar o total de clientes ativos, o faturamento mensal total e a velocidade média de download contratada. Exibir apenas planos com ao menos 5 clientes ativos. Ordenar pelo faturamento total de forma decrescente.
+
+
 ## Desenvolvedores
 
 <table>
