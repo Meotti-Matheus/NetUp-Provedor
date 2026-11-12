@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área do cliente — NetUp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="pagina-login">
+
+    <!-- Lado esquerdo: apresentação -->
+    <aside class="login-lado">
+        <a href="index.html" class="logo">NetUp<span class="cursor">_</span></a>
+        <div>
+            <h1>Sua conexão, do seu jeito.</h1>
+            <ul class="login-lista">
+                <li>Veja seu plano e suas faturas</li>
+                <li>Abra chamados técnicos</li>
+                <li>Acompanhe o atendimento</li>
+            </ul>
+        </div>
+        <a href="index.html" class="link">Voltar ao site</a>
+        <svg class="fibras-login" viewBox="0 0 400 200" aria-hidden="true">
+            <g class="fios">
+                <path d="M0 40 C 180 40, 220 100, 400 100" />
+                <path d="M0 100 L 400 100" />
+                <path d="M0 160 C 180 160, 220 100, 400 100" />
+            </g>
+            <g class="pulsos">
+                <path d="M0 40 C 180 40, 220 100, 400 100" />
+                <path d="M0 100 L 400 100" />
+                <path d="M0 160 C 180 160, 220 100, 400 100" />
+            </g>
+        </svg>
+    </aside>
+
+    <!-- Lado direito: formulários -->
+    <main class="login-principal">
+        <div class="caixa-login">
+            <div class="abas" role="tablist">
+                <button class="aba ativa" data-aba="entrar" role="tab">Entrar</button>
+                <button class="aba" data-aba="cadastrar" role="tab">Criar conta</button>
+            </div>
+
+            <p id="mensagem" class="mensagem" role="alert"></p>
+
+            <form id="form-entrar" class="formulario">
+                <label>E-mail
+                    <input type="email" name="email" required autocomplete="email">
+                </label>
+                <label>Senha
+                    <input type="password" name="senha" required autocomplete="current-password">
+                </label>
+                <button type="submit" class="botao">Entrar</button>
+            </form>
+
+            <form id="form-cadastrar" class="formulario escondido">
+                <label>Nome completo
+                    <input type="text" name="nome" required maxlength="100" autocomplete="name">
+                </label>
+                <div class="duas-colunas">
+                    <label>CPF ou CNPJ
+                        <input type="text" name="cpf_cnpj" required maxlength="18" inputmode="numeric"
+                            placeholder="000.000.000-00">
+                    </label>
+                    <label>Telefone
+                        <input type="tel" name="telefone" required maxlength="15" autocomplete="tel"
+                            placeholder="(49) 99999-0000">
+                    </label>
+                </div>
+                <label>E-mail
+                    <input type="email" name="email" required autocomplete="email">
+                </label>
+                <label>Senha
+                    <input type="password" name="senha" required minlength="6" autocomplete="new-password">
+                    <small>Mínimo de 6 caracteres</small>
+                </label>
+                <button type="submit" class="botao">Criar conta</button>
+            </form>
+        </div>
+    </main>
+
+    <script type="module" src="js/login.js"></script>
+</body>
+
+</html>
