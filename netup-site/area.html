@@ -18,9 +18,73 @@
         <button id="sair" class="botao botao-contorno">Sair</button>
     </header>
 
-    <main class="area">
+    <!-- Faixa azul com a saudação -->
+    <section class="area-topo">
         <p class="area-tipo" id="tipo-conta">Carregando...</p>
         <h1 id="saudacao"></h1>
+    </section>
+
+    <!-- Conteúdo do CLIENTE (escondido até o JavaScript confirmar que é cliente) -->
+    <main id="painel-cliente" class="area escondido">
+
+        <div class="area-grade">
+            <!-- Plano contratado -->
+            <section class="bloco">
+                <h2>Seu plano</h2>
+                <div id="meu-plano">
+                    <p class="vazio">Carregando...</p>
+                </div>
+            </section>
+
+            <!-- Chamados técnicos -->
+            <section class="bloco">
+                <div class="bloco-cabeca">
+                    <h2>Chamados</h2>
+                    <button id="botao-novo-chamado" class="botao botao-contorno botao-pequeno">Abrir chamado</button>
+                </div>
+
+                <form id="form-chamado" class="formulario escondido">
+                    <label>Tipo de problema
+                        <select name="tipo_problema" required>
+                            <option value="">Selecione</option>
+                            <option>Sem conexão</option>
+                            <option>Lentidão</option>
+                            <option>Queda frequente</option>
+                            <option>Sem sinal</option>
+                            <option>Troca de roteador</option>
+                            <option>Outro</option>
+                        </select>
+                    </label>
+                    <label>Descreva o problema
+                        <textarea name="descricao" rows="3" required maxlength="500"></textarea>
+                    </label>
+                    <p id="mensagem-chamado" class="mensagem" role="alert"></p>
+                    <div class="form-acoes">
+                        <button type="submit" class="botao">Enviar chamado</button>
+                        <button type="button" id="cancelar-chamado" class="link botao-texto">Cancelar</button>
+                    </div>
+                </form>
+
+                <div id="meus-chamados">
+                    <p class="vazio">Carregando...</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- Faturas -->
+        <section class="bloco">
+            <h2>Faturas</h2>
+            <div id="minhas-faturas">
+                <p class="vazio">Carregando...</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Conteúdo do TÉCNICO (vem no próximo passo) -->
+    <main id="painel-tecnico" class="area escondido">
+        <section class="bloco">
+            <p class="vazio">O painel de chamados do técnico vem no próximo passo.</p>
+        </section>
     </main>
 
     <script type="module" src="js/area.js"></script>
