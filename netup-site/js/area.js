@@ -178,8 +178,11 @@ async function iniciar() {
 
         if (usuario.tipo === 'cliente') {
             mostrarCliente(usuario);
-        } else {
+        } else if (usuario.tipo === 'tecnico') {
             mostrarTecnico(usuario);
+        } else {
+            // se a API respondeu algo que a gente não conhece, melhor não mostrar nada
+            throw new Error('Não foi possível identificar o tipo da sua conta.');
         }
     } catch (erro) {
         $('#tipo-conta').textContent = '';
