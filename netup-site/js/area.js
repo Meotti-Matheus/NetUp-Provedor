@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js';
+import { chamarApi } from './api.js';
 
 const $ = (seletor) => document.querySelector(seletor);
 
@@ -7,126 +8,105 @@ const $ = (seletor) => document.querySelector(seletor);
 // protege a página caso venha algum texto com HTML do banco
 const esc = (texto) => String(texto ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-// o banco manda a data como 2026-11-15, aqui vira 15/11/2026
+// a API manda a data como 2026-11-15, aqui vira 15/11/2026
 const data = (iso) => (iso ? iso.split('-').reverse().join('/') : '—');
 
 // transforma o número em dinheiro, tipo 99.9 vira R$ 99,90
 const dinheiro = (valor) => Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-// data de hoje no mesmo formato do banco, pra conseguir comparar com o vencimento
-const hoje = new Date().toLocaleDateString('sv-SE');
-
 // monta aquela etiqueta colorida de situação (paga, pendente...)
 const etiqueta = (texto, tipo) => `<span class="etiqueta etiqueta-${tipo}">${esc(texto)}</span>`;
 
-// parte da área do cliente
+// qual cor de etiqueta usar pra cada situação
+const COR_FATURA = { 'Paga': 'ok', 'Pendente': 'aviso', 'Atrasada': 'erro' };
+const COR_CHAMADO = { 'Aberto': 'aviso', 'Em Andamento': 'info', 'Fechado': 'ok' };
+
+// parte da área do cliente, agora tudo vem da API em java
 
 async function carregarPlano() {
-    const { data: contratos, error } = await supabase
-        .from('contrato')
-        .select('status, data_inicio, fidelidade, endereco_instalacao, plano(nome, velocidade_download, velocidade_upload, valor_mensal)')
-        .order('data_inicio', { ascending: false });
-
     const caixa = $('#meu-plano');
 
-    if (error) {
-        caixa.innerHTML = '<p class="vazio">Não foi possível carregar seu plano.</p>';
-        return;
-    }
+    try {
+        const contrato = await chamarApi('/api/cliente/contrato');
 
-    // mostramos o contrato ativo, e se não tiver nenhum ativo mostra o mais recente
-    const contrato = contratos.find((c) => c.status === 'Ativo') || contratos[0];
+        if (!contrato) {
+            caixa.innerHTML = `
+                <p class="vazio">Você ainda não tem um plano contratado.</p>
+                <a href="index.html#planos" class="link">Ver planos</a>`;
+            return;
+        }
 
-    if (!contrato) {
         caixa.innerHTML = `
-      <p class="vazio">Você ainda não tem um plano contratado.</p>
-      <a href="index.html#planos" class="link">Ver planos</a>`;
-        return;
+            <p class="plano-nome">${esc(contrato.plano)}</p>
+            <p class="plano-valor">${dinheiro(contrato.valorMensal)}<small>/mês</small></p>
+            <dl class="dados">
+                <dt>Velocidade</dt><dd>${contrato.velocidadeDownload} Mbps download · ${contrato.velocidadeUpload} Mbps upload</dd>
+                <dt>Situação</dt><dd>${etiqueta(contrato.status, contrato.status === 'Ativo' ? 'ok' : 'neutra')}</dd>
+                <dt>Cliente desde</dt><dd>${data(contrato.dataInicio)}</dd>
+                <dt>Fidelidade</dt><dd>${esc(contrato.fidelidade || 'Sem fidelidade')}</dd>
+                <dt>Endereço</dt><dd>${esc(contrato.enderecoInstalacao)}</dd>
+            </dl>`;
+    } catch (erro) {
+        caixa.innerHTML = `<p class="vazio">${esc(erro.message)}</p>`;
     }
-
-    const p = contrato.plano;
-    caixa.innerHTML = `
-    <p class="plano-nome">${esc(p.nome)}</p>
-    <p class="plano-valor">${dinheiro(p.valor_mensal)}<small>/mês</small></p>
-    <dl class="dados">
-      <dt>Velocidade</dt><dd>${p.velocidade_download} Mbps download · ${p.velocidade_upload} Mbps upload</dd>
-      <dt>Situação</dt><dd>${etiqueta(contrato.status, contrato.status === 'Ativo' ? 'ok' : 'neutra')}</dd>
-      <dt>Cliente desde</dt><dd>${data(contrato.data_inicio)}</dd>
-      <dt>Fidelidade</dt><dd>${esc(contrato.fidelidade || 'Sem fidelidade')}</dd>
-      <dt>Endereço</dt><dd>${esc(contrato.endereco_instalacao)}</dd>
-    </dl>`;
 }
 
 async function carregarFaturas() {
-    const { data: faturas, error } = await supabase
-        .from('fatura')
-        .select('id, data_vencimento, data_pagamento, valor, status')
-        .order('data_vencimento', { ascending: false });
-
     const caixa = $('#minhas-faturas');
 
-    if (error) {
-        caixa.innerHTML = '<p class="vazio">Não foi possível carregar suas faturas.</p>';
-        return;
-    }
-    if (!faturas.length) {
-        caixa.innerHTML = '<p class="vazio">Nenhuma fatura por enquanto.</p>';
-        return;
-    }
+    try {
+        const faturas = await chamarApi('/api/cliente/faturas');
 
-    const linhas = faturas.map((f) => {
-        // atrasada não existe no banco, a gente calcula: está pendente e já passou do vencimento
-        let situacao = etiqueta('Paga', 'ok');
-        if (f.status === 'Pendente') {
-            situacao = f.data_vencimento < hoje ? etiqueta('Atrasada', 'erro') : etiqueta('Pendente', 'aviso');
+        if (!faturas.length) {
+            caixa.innerHTML = '<p class="vazio">Nenhuma fatura por enquanto.</p>';
+            return;
         }
-        return `
-      <tr>
-        <td>#${f.id}</td>
-        <td>${data(f.data_vencimento)}</td>
-        <td class="numero">${dinheiro(f.valor)}</td>
-        <td>${situacao}</td>
-        <td>${data(f.data_pagamento)}</td>
-      </tr>`;
-    }).join('');
 
-    caixa.innerHTML = `
-    <div class="tabela-rolagem">
-      <table class="tabela">
-        <thead><tr><th>Fatura</th><th>Vencimento</th><th class="numero">Valor</th><th>Situação</th><th>Pago em</th></tr></thead>
-        <tbody>${linhas}</tbody>
-      </table>
-    </div>`;
+        // a situação (paga, pendente ou atrasada) já vem calculada pelo java
+        const linhas = faturas.map((f) => `
+            <tr>
+                <td>#${f.id}</td>
+                <td>${data(f.dataVencimento)}</td>
+                <td class="numero">${dinheiro(f.valor)}</td>
+                <td>${etiqueta(f.situacao, COR_FATURA[f.situacao] || 'neutra')}</td>
+                <td>${data(f.dataPagamento)}</td>
+            </tr>`).join('');
+
+        caixa.innerHTML = `
+            <div class="tabela-rolagem">
+                <table class="tabela">
+                    <thead><tr><th>Fatura</th><th>Vencimento</th><th class="numero">Valor</th><th>Situação</th><th>Pago em</th></tr></thead>
+                    <tbody>${linhas}</tbody>
+                </table>
+            </div>`;
+    } catch (erro) {
+        caixa.innerHTML = `<p class="vazio">${esc(erro.message)}</p>`;
+    }
 }
 
 async function carregarChamados() {
-    const { data: chamados, error } = await supabase
-        .from('chamado_tecnico')
-        .select('id, tipo_problema, descricao, status, data_abertura, data_fechamento, tecnico(nome)')
-        .order('id', { ascending: false });
-
     const caixa = $('#meus-chamados');
 
-    if (error) {
-        caixa.innerHTML = '<p class="vazio">Não foi possível carregar seus chamados.</p>';
-        return;
-    }
-    if (!chamados.length) {
-        caixa.innerHTML = '<p class="vazio">Nenhum chamado aberto. Se algo não estiver funcionando, use o botão "Abrir chamado".</p>';
-        return;
-    }
+    try {
+        const chamados = await chamarApi('/api/cliente/chamados');
 
-    const TIPO = { 'Aberto': 'aviso', 'Em Andamento': 'info', 'Fechado': 'ok' };
+        if (!chamados.length) {
+            caixa.innerHTML = '<p class="vazio">Nenhum chamado aberto. Se algo não estiver funcionando, use o botão "Abrir chamado".</p>';
+            return;
+        }
 
-    caixa.innerHTML = `<ul class="lista-chamados">${chamados.map((c) => `
-    <li>
-      <div class="chamado-linha">
-        <strong>#${c.id} · ${esc(c.tipo_problema)}</strong>
-        ${etiqueta(c.status, TIPO[c.status] || 'neutra')}
-      </div>
-      <p>${esc(c.descricao)}</p>
-      <small>Aberto em ${data(c.data_abertura)} · Técnico: ${esc(c.tecnico?.nome)}${c.data_fechamento ? ` · Fechado em ${data(c.data_fechamento)}` : ''}</small>
-    </li>`).join('')}</ul>`;
+        caixa.innerHTML = `<ul class="lista-chamados">${chamados.map((c) => `
+            <li>
+                <div class="chamado-linha">
+                    <strong>#${c.id} · ${esc(c.tipoProblema)}</strong>
+                    ${etiqueta(c.status, COR_CHAMADO[c.status] || 'neutra')}
+                </div>
+                <p>${esc(c.descricao)}</p>
+                <small>Aberto em ${data(c.dataAbertura)} · Técnico: ${esc(c.tecnico)}${c.dataFechamento ? ` · Fechado em ${data(c.dataFechamento)}` : ''}</small>
+            </li>`).join('')}</ul>`;
+    } catch (erro) {
+        caixa.innerHTML = `<p class="vazio">${esc(erro.message)}</p>`;
+    }
 }
 
 // formulário de abrir chamado
@@ -151,29 +131,30 @@ function prepararFormularioChamado() {
         botao.disabled = true;
         botao.textContent = 'Enviando...';
 
-        // mandamos só o problema, o resto (cliente, técnico, status e data) quem decide é o trigger no banco
-        const { error } = await supabase.from('chamado_tecnico').insert({
-            tipo_problema: dados.get('tipo_problema'),
-            descricao: dados.get('descricao'),
-        });
-
-        botao.disabled = false;
-        botao.textContent = 'Enviar chamado';
-
-        if (error) {
-            mensagem.textContent = 'Não foi possível abrir o chamado. Tente de novo.';
-            return;
+        try {
+            // mandamos só o problema, o resto (cliente, técnico, status e data) quem decide é o servidor e o banco
+            await chamarApi('/api/cliente/chamados', {
+                method: 'POST',
+                body: JSON.stringify({
+                    tipoProblema: dados.get('tipo_problema'),
+                    descricao: dados.get('descricao'),
+                }),
+            });
+            form.reset();
+            mostrar(false);
+            carregarChamados();
+        } catch (erro) {
+            mensagem.textContent = erro.message;
+        } finally {
+            botao.disabled = false;
+            botao.textContent = 'Enviar chamado';
         }
-        form.reset();
-        mostrar(false);
-        carregarChamados();
     });
 }
 
-async function carregarCliente(perfil) {
-    const { data: cliente } = await supabase.from('cliente').select('nome').eq('id', perfil.id_cliente).single();
+function mostrarCliente(usuario) {
     $('#tipo-conta').textContent = 'Área do cliente';
-    $('#saudacao').textContent = `Olá, ${cliente.nome}!`;
+    $('#saudacao').textContent = `Olá, ${usuario.nome}!`;
     $('#painel-cliente').classList.remove('escondido');
 
     prepararFormularioChamado();
@@ -183,32 +164,26 @@ async function carregarCliente(perfil) {
 }
 
 // parte do técnico, ainda vamos fazer o painel dele
-
-async function carregarTecnico(perfil) {
-    const { data: tecnico } = await supabase.from('tecnico').select('nome').eq('id', perfil.id_tecnico).single();
+function mostrarTecnico(usuario) {
     $('#tipo-conta').textContent = 'Área do técnico';
-    $('#saudacao').textContent = `Olá, ${tecnico.nome}!`;
+    $('#saudacao').textContent = `Olá, ${usuario.nome}!`;
     $('#painel-tecnico').classList.remove('escondido');
 }
 
 // começo de tudo quando a página abre
-
 async function iniciar() {
-    // pega o perfil de quem está logado, o RLS só deixa ver o próprio então nem precisa de filtro
-    const { data: perfil, error } = await supabase
-        .from('perfil')
-        .select('tipo, id_cliente, id_tecnico')
-        .single();
+    try {
+        // a API olha o token e diz se a conta é de cliente ou de técnico
+        const usuario = await chamarApi('/api/me');
 
-    if (error) {
-        $('#saudacao').textContent = 'Conta sem perfil. Fale com o suporte.';
-        return;
-    }
-
-    if (perfil.tipo === 'cliente') {
-        carregarCliente(perfil);
-    } else {
-        carregarTecnico(perfil);
+        if (usuario.tipo === 'cliente') {
+            mostrarCliente(usuario);
+        } else {
+            mostrarTecnico(usuario);
+        }
+    } catch (erro) {
+        $('#tipo-conta').textContent = '';
+        $('#saudacao').textContent = erro.message;
     }
 }
 
