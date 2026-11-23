@@ -1,0 +1,5 @@
+# coisas que não precisam ir pra hospedagem
+target/
+.idea/
+.vscode/
+src/main/resources/application-local.properties
