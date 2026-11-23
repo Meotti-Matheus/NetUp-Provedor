@@ -2,6 +2,7 @@ package br.edu.unoesc.netup.model;
 
 import java.time.LocalDate;
 
+import br.edu.unoesc.netup.excecao.RegraNegocioException;
 import br.edu.unoesc.netup.model.conversor.StatusChamadoConversor;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -55,6 +56,26 @@ public class ChamadoTecnico {
      * Construtor que o JPA precisa.
      */
     protected ChamadoTecnico() {
+    }
+
+    /**
+     * Muda o status do chamado seguindo as regras do StatusChamado.
+     *
+     * Esse é o único jeito de mudar o status por fora da classe (não tem setStatus),
+     * então não tem como pular a regra. Quando fecha, grava a data de fechamento, e
+     * quando reabre ou volta pro atendimento, apaga ela.
+     *
+     * @param novo o status novo
+     * @param hoje a data de hoje
+     * @throws RegraNegocioException se a mudança não for permitida
+     */
+    public void mudarStatus(StatusChamado novo, LocalDate hoje) {
+        if (!status.podeMudarPara(novo)) {
+            throw new RegraNegocioException("Não dá pra mudar um chamado de "
+                    + status.getRotulo() + " para " + novo.getRotulo() + ".");
+        }
+        this.status = novo;
+        this.dataFechamento = (novo == StatusChamado.FECHADO) ? hoje : null;
     }
 
     /**

@@ -56,4 +56,19 @@ public class PerfilService {
         }
         return perfil.getIdCliente();
     }
+
+    /**
+     * Garante que quem está logado é técnico e devolve o id do técnico dele.
+     *
+     * @param usuario quem está logado
+     * @return o id do técnico
+     * @throws AcessoNegadoException se a conta não for de técnico
+     */
+    public Integer exigirTecnico(UsuarioLogado usuario) {
+        Perfil perfil = buscarPerfil(usuario);
+        if (!perfil.isTecnico()) {
+            throw new AcessoNegadoException("Essa parte do sistema é só pra técnicos.");
+        }
+        return perfil.getIdTecnico();
+    }
 }

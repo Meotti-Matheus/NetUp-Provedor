@@ -874,6 +874,71 @@ a {
     margin-top: 0;
 }
 
+/* área do técnico */
+
+/* no técnico o título e os filtros podem quebrar linha no celular */
+#painel-tecnico .bloco-cabeca {
+    flex-wrap: wrap;
+}
+
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.filtro {
+    padding: 7px 12px;
+    background: transparent;
+    border: 1px solid var(--linha);
+    color: var(--apagado);
+    font: 600 13px var(--fonte);
+    cursor: pointer;
+}
+
+.filtro:hover {
+    color: var(--texto);
+}
+
+/* o filtro marcado fica amarelo */
+.filtro.ativo {
+    border-color: var(--luz);
+    color: var(--luz);
+}
+
+.filtro:focus-visible,
+.so-meus input:focus-visible {
+    outline: 2px solid var(--luz);
+    outline-offset: 2px;
+}
+
+.so-meus {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    color: var(--apagado);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.so-meus input {
+    accent-color: var(--luz);
+}
+
+/* chamados do técnico logado ganham uma faixa amarela do lado */
+.lista-chamados li.chamado-meu {
+    padding-left: 14px;
+    border-left: 3px solid var(--luz);
+}
+
+.chamado-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
 /* ajustes pra celular e tablet */
 @media (max-width: 900px) {
     .hero {

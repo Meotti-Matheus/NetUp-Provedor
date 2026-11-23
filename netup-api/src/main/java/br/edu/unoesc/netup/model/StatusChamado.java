@@ -1,5 +1,8 @@
 package br.edu.unoesc.netup.model;
 
+import java.util.Arrays;
+import java.util.List;
+
 /**
  * Situações que um chamado técnico pode ter.
  *
@@ -53,5 +56,33 @@ public enum StatusChamado implements ComRotulo {
     @Override
     public String getRotulo() {
         return rotulo;
+    }
+
+    /**
+     * Acha o status a partir do texto, tipo "Em Andamento" vira EM_ANDAMENTO.
+     *
+     * @param rotulo o texto do status
+     * @return o status correspondente
+     * @throws IllegalArgumentException se o texto não for de nenhum status
+     */
+    public static StatusChamado deRotulo(String rotulo) {
+        for (StatusChamado status : values()) {
+            if (status.rotulo.equals(rotulo)) {
+                return status;
+            }
+        }
+        throw new IllegalArgumentException("Status de chamado desconhecido: " + rotulo);
+    }
+
+    /**
+     * Lista pra onde o chamado pode ir a partir deste status. Usa o podeMudarPara
+     * de cada constante, então a resposta muda conforme o status atual.
+     *
+     * @return os status possíveis a partir daqui
+     */
+    public List<StatusChamado> proximosPossiveis() {
+        return Arrays.stream(values())
+                .filter(this::podeMudarPara)
+                .toList();
     }
 }

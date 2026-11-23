@@ -163,11 +163,97 @@ function mostrarCliente(usuario) {
     carregarFaturas();
 }
 
-// parte do técnico, ainda vamos fazer o painel dele
+// parte da área do técnico
+
+// texto que aparece no botão pra cada status novo
+const TEXTO_ACAO = { 'Em Andamento': 'Iniciar atendimento', 'Fechado': 'Encerrar', 'Aberto': 'Reabrir' };
+
+// guarda qual filtro está marcado, vazio quer dizer todos
+let filtroStatus = '';
+
+async function carregarChamadosTecnico() {
+    const caixa = $('#chamados-tecnico');
+
+    try {
+        const consulta = filtroStatus ? `?status=${encodeURIComponent(filtroStatus)}` : '';
+        let chamados = await chamarApi(`/api/tecnico/chamados${consulta}`);
+
+        // o "só os meus" é filtrado aqui mesmo, a API já diz quais são dele no campo meu
+        if ($('#so-meus').checked) {
+            chamados = chamados.filter((c) => c.meu);
+        }
+
+        if (!chamados.length) {
+            caixa.innerHTML = '<p class="vazio">Nenhum chamado nesse filtro.</p>';
+            return;
+        }
+
+        // os botões saem do acoesPermitidas, então quem decide a regra é o java
+        // chamado de outro técnico vem com a lista vazia e fica sem botão
+        caixa.innerHTML = `<ul class="lista-chamados">${chamados.map((c) => `
+            <li class="${c.meu ? 'chamado-meu' : ''}">
+                <div class="chamado-linha">
+                    <strong>#${c.id} · ${esc(c.tipoProblema)}</strong>
+                    ${etiqueta(c.status, COR_CHAMADO[c.status] || 'neutra')}
+                </div>
+                <p>${esc(c.descricao)}</p>
+                <small>Cliente: ${esc(c.cliente)} · Aberto em ${data(c.dataAbertura)} · Técnico: ${c.meu ? 'você' : esc(c.tecnico)}${c.dataFechamento ? ` · Fechado em ${data(c.dataFechamento)}` : ''}</small>
+                ${c.acoesPermitidas.length ? `
+                <div class="chamado-acoes">
+                    ${c.acoesPermitidas.map((s) => `<button type="button" class="botao botao-contorno botao-pequeno" data-id="${c.id}" data-status="${esc(s)}">${esc(TEXTO_ACAO[s] || s)}</button>`).join('')}
+                </div>` : ''}
+            </li>`).join('')}</ul>`;
+    } catch (erro) {
+        caixa.innerHTML = `<p class="vazio">${esc(erro.message)}</p>`;
+    }
+}
+
+function prepararPainelTecnico() {
+    const mensagem = $('#mensagem-tecnico');
+
+    // troca o filtro marcado e recarrega a lista
+    document.querySelectorAll('.filtro').forEach((botao) => {
+        botao.addEventListener('click', () => {
+            document.querySelectorAll('.filtro').forEach((b) => {
+                b.classList.toggle('ativo', b === botao);
+                b.setAttribute('aria-pressed', b === botao);
+            });
+            filtroStatus = botao.dataset.status;
+            carregarChamadosTecnico();
+        });
+    });
+
+    $('#so-meus').addEventListener('change', carregarChamadosTecnico);
+
+    // os botões de status são criados de novo toda vez que a lista carrega,
+    // então em vez de colocar o evento em cada um a gente escuta a caixa inteira
+    $('#chamados-tecnico').addEventListener('click', async (evento) => {
+        const botao = evento.target.closest('button[data-id]');
+        if (!botao) return;
+
+        mensagem.textContent = '';
+        botao.disabled = true;
+
+        try {
+            await chamarApi(`/api/tecnico/chamados/${botao.dataset.id}/status`, {
+                method: 'PATCH',
+                body: JSON.stringify({ status: botao.dataset.status }),
+            });
+            carregarChamadosTecnico();
+        } catch (erro) {
+            mensagem.textContent = erro.message;
+            botao.disabled = false;
+        }
+    });
+}
+
 function mostrarTecnico(usuario) {
     $('#tipo-conta').textContent = 'Área do técnico';
     $('#saudacao').textContent = `Olá, ${usuario.nome}!`;
     $('#painel-tecnico').classList.remove('escondido');
+
+    prepararPainelTecnico();
+    carregarChamadosTecnico();
 }
 
 // começo de tudo quando a página abre

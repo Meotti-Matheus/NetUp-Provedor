@@ -80,10 +80,27 @@
         </section>
     </main>
 
-    <!-- parte do técnico, ainda vamos montar -->
+    <!-- parte do técnico: chamados de todos os clientes -->
     <main id="painel-tecnico" class="area escondido">
         <section class="bloco">
-            <p class="vazio">O painel de chamados do técnico vem no próximo passo.</p>
+            <div class="bloco-cabeca">
+                <h2>Chamados</h2>
+                <!-- o data-status de cada botão é o que vai pro filtro da API -->
+                <div class="filtros" role="group" aria-label="Filtrar chamados por status">
+                    <button type="button" class="filtro ativo" data-status="" aria-pressed="true">Todos</button>
+                    <button type="button" class="filtro" data-status="Aberto" aria-pressed="false">Abertos</button>
+                    <button type="button" class="filtro" data-status="Em Andamento" aria-pressed="false">Em andamento</button>
+                    <button type="button" class="filtro" data-status="Fechado" aria-pressed="false">Fechados</button>
+                </div>
+            </div>
+
+            <label class="so-meus"><input type="checkbox" id="so-meus"> Mostrar só os meus chamados</label>
+
+            <p id="mensagem-tecnico" class="mensagem" role="alert"></p>
+
+            <div id="chamados-tecnico">
+                <p class="vazio">Carregando...</p>
+            </div>
         </section>
     </main>
 
