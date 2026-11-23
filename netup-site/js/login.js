@@ -4,13 +4,13 @@ const formEntrar = document.querySelector('#form-entrar');
 const formCadastrar = document.querySelector('#form-cadastrar');
 const mensagem = document.querySelector('#mensagem');
 
-// Se já estiver logado, vai direto para a área do usuário
+// se a pessoa já entrou antes, nem mostra o login, manda direto pra área dela
 const { data } = await supabase.auth.getSession();
 if (data.session) {
     window.location.href = 'area.html';
 }
 
-// Troca entre as abas "Entrar" e "Criar conta"
+// troca entre a aba de entrar e a de criar conta
 document.querySelectorAll('.aba').forEach((botao) => {
     botao.addEventListener('click', () => {
         document.querySelectorAll('.aba').forEach((b) => b.classList.remove('ativa'));
@@ -25,14 +25,14 @@ function mostrarMensagem(texto) {
     mensagem.textContent = texto;
 }
 
-// Enquanto espera o banco responder, trava o botão e troca o texto
+// enquanto o banco não responde, deixamos o botão travado pra ninguém clicar duas vezes
 function carregando(form, ativo, textoOriginal) {
     const botao = form.querySelector('button');
     botao.disabled = ativo;
     botao.textContent = ativo ? 'Aguarde...' : textoOriginal;
 }
 
-// Traduz os erros do Supabase para português
+// o supabase devolve os erros em inglês, então traduzimos os mais comuns
 function traduzirErro(erro) {
     const msg = erro.message;
     if (msg.includes('Invalid login credentials')) return 'E-mail ou senha incorretos.';
@@ -42,7 +42,7 @@ function traduzirErro(erro) {
     return msg;
 }
 
-// ENTRAR
+// login de quem já tem conta
 formEntrar.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     const dados = new FormData(formEntrar);
@@ -61,7 +61,7 @@ formEntrar.addEventListener('submit', async (evento) => {
     window.location.href = 'area.html';
 });
 
-// CRIAR CONTA
+// cadastro novo: o nome, cpf e telefone vão junto e o trigger do banco cria o cliente
 formCadastrar.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     const dados = new FormData(formCadastrar);

@@ -2,24 +2,24 @@ import { supabase } from './supabase.js';
 
 const $ = (seletor) => document.querySelector(seletor);
 
-// ---------- Funções de apoio ----------
+// funções pequenas que usamos em várias partes da página
 
-// Evita que um texto vindo do banco vire código HTML na página
+// protege a página caso venha algum texto com HTML do banco
 const esc = (texto) => String(texto ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-// '2026-11-15' -> '15/11/2026'
+// o banco manda a data como 2026-11-15, aqui vira 15/11/2026
 const data = (iso) => (iso ? iso.split('-').reverse().join('/') : '—');
 
-// 99.9 -> 'R$ 99,90'
+// transforma o número em dinheiro, tipo 99.9 vira R$ 99,90
 const dinheiro = (valor) => Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-// Data de hoje no formato do banco (AAAA-MM-DD)
+// data de hoje no mesmo formato do banco, pra conseguir comparar com o vencimento
 const hoje = new Date().toLocaleDateString('sv-SE');
 
-// Etiqueta colorida de situação
+// monta aquela etiqueta colorida de situação (paga, pendente...)
 const etiqueta = (texto, tipo) => `<span class="etiqueta etiqueta-${tipo}">${esc(texto)}</span>`;
 
-// ---------- Área do cliente ----------
+// parte da área do cliente
 
 async function carregarPlano() {
     const { data: contratos, error } = await supabase
@@ -34,7 +34,7 @@ async function carregarPlano() {
         return;
     }
 
-    // Mostra o contrato ativo; se não houver, o mais recente
+    // mostramos o contrato ativo, e se não tiver nenhum ativo mostra o mais recente
     const contrato = contratos.find((c) => c.status === 'Ativo') || contratos[0];
 
     if (!contrato) {
@@ -75,7 +75,7 @@ async function carregarFaturas() {
     }
 
     const linhas = faturas.map((f) => {
-        // "Atrasada" não fica no banco: é pendente com vencimento antes de hoje
+        // atrasada não existe no banco, a gente calcula: está pendente e já passou do vencimento
         let situacao = etiqueta('Paga', 'ok');
         if (f.status === 'Pendente') {
             situacao = f.data_vencimento < hoje ? etiqueta('Atrasada', 'erro') : etiqueta('Pendente', 'aviso');
@@ -129,7 +129,7 @@ async function carregarChamados() {
     </li>`).join('')}</ul>`;
 }
 
-// Formulário "Abrir chamado"
+// formulário de abrir chamado
 function prepararFormularioChamado() {
     const form = $('#form-chamado');
     const mensagem = $('#mensagem-chamado');
@@ -151,7 +151,7 @@ function prepararFormularioChamado() {
         botao.disabled = true;
         botao.textContent = 'Enviando...';
 
-        // Só manda o problema. Cliente, técnico, status e data o BANCO decide (trigger)
+        // mandamos só o problema, o resto (cliente, técnico, status e data) quem decide é o trigger no banco
         const { error } = await supabase.from('chamado_tecnico').insert({
             tipo_problema: dados.get('tipo_problema'),
             descricao: dados.get('descricao'),
@@ -182,7 +182,7 @@ async function carregarCliente(perfil) {
     carregarFaturas();
 }
 
-// ---------- Área do técnico (próximo passo) ----------
+// parte do técnico, ainda vamos fazer o painel dele
 
 async function carregarTecnico(perfil) {
     const { data: tecnico } = await supabase.from('tecnico').select('nome').eq('id', perfil.id_tecnico).single();
@@ -191,10 +191,10 @@ async function carregarTecnico(perfil) {
     $('#painel-tecnico').classList.remove('escondido');
 }
 
-// ---------- Início ----------
+// começo de tudo quando a página abre
 
 async function iniciar() {
-    // Busca o perfil de quem está logado (o RLS só deixa ver o próprio)
+    // pega o perfil de quem está logado, o RLS só deixa ver o próprio então nem precisa de filtro
     const { data: perfil, error } = await supabase
         .from('perfil')
         .select('tipo, id_cliente, id_tecnico')
@@ -212,7 +212,7 @@ async function iniciar() {
     }
 }
 
-// Tem alguém logado? Se não, volta para o login
+// se não tiver ninguém logado volta pro login
 const { data: sessao } = await supabase.auth.getSession();
 if (sessao.session) {
     iniciar();
@@ -220,7 +220,7 @@ if (sessao.session) {
     window.location.href = 'login.html';
 }
 
-// Botão sair
+// botão de sair
 $('#sair').addEventListener('click', async () => {
     await supabase.auth.signOut();
     window.location.href = 'index.html';

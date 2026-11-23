@@ -10,11 +10,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Rota que identifica o usuário logado.
+ * Rota que diz quem é o usuário logado.
  *
- * <p>Nesta primeira versão, só devolve o que vem dentro do token já validado
- * pelo Spring Security: o id do usuário no Supabase Auth e o e-mail.
- * Serve para testar se a validação do login está funcionando.</p>
+ * Por enquanto ela só devolve o que vem dentro do token, que é o id da pessoa no
+ * Supabase e o e-mail. Serve pra gente testar se a parte do login está funcionando.
  *
  * @author Grupo NetUp
  */
@@ -23,10 +22,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class MeController {
 
     /**
-     * Devolve os dados básicos do usuário dono do token.
+     * Devolve o id e o e-mail de quem mandou o token.
      *
-     * @param token o token JWT já validado, preenchido automaticamente pelo Spring
-     * @return um JSON com o id e o e-mail do usuário
+     * @param token o token que o Spring já conferiu e entrega pra gente
+     * @return um JSON com o id e o e-mail
      */
     @GetMapping("/me")
     public Map<String, Object> buscarUsuarioLogado(@AuthenticationPrincipal Jwt token) {

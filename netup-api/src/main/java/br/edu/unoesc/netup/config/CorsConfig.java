@@ -10,12 +10,11 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- * Configuração de CORS (Cross-Origin Resource Sharing).
+ * Configuração do CORS.
  *
- * <p>O navegador só deixa uma página chamar uma API de outro endereço se a API
- * autorizar. Aqui são autorizados apenas o site do NetUp na Vercel e o
- * Live Server usado no desenvolvimento, definidos na propriedade
- * {@code netup.cors.origens}.</p>
+ * O navegador só deixa uma página chamar uma API que está em outro endereço se a
+ * API deixar. Então aqui liberamos só o nosso site na Vercel e o Live Server que a
+ * gente usa pra testar no pc. A lista fica na propriedade netup.cors.origens.
  *
  * @author Grupo NetUp
  */
@@ -23,10 +22,10 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class CorsConfig {
 
     /**
-     * Cria a regra de CORS aplicada a todas as rotas que começam com {@code /api/}.
+     * Cria a regra de CORS pras rotas que começam com /api/.
      *
-     * @param origens endereços dos sites autorizados, separados por vírgula
-     * @return a configuração de CORS usada pelo Spring Security
+     * @param origens endereços dos sites que podem chamar a API, separados por vírgula
+     * @return a configuração que o Spring Security vai usar
      */
     @Bean
     public CorsConfigurationSource corsConfigurationSource(@Value("${netup.cors.origens}") List<String> origens) {

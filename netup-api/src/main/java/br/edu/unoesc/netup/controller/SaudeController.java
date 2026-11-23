@@ -9,11 +9,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Rota de verificação ("saúde") da API.
+ * Rota pra ver se a API está viva.
  *
- * <p>Serve para conferir, sem login, se a API está no ar e se consegue
- * conversar com o banco de dados. Também mostra com qual usuário do banco a
- * API está conectada, que deve ser {@code netup_api} e nunca {@code postgres}.</p>
+ * Usamos pra testar sem precisar de login se a API está no ar e se ela consegue
+ * falar com o banco. Ela também mostra com qual usuário do banco estamos
+ * conectados, que tem que ser o netup_api e nunca o postgres.
  *
  * @author Grupo NetUp
  */
@@ -24,18 +24,18 @@ public class SaudeController {
     private final JdbcTemplate jdbcTemplate;
 
     /**
-     * Cria o controller recebendo o acesso ao banco por injeção de dependência.
+     * O Spring entrega o acesso ao banco pra gente pelo construtor.
      *
-     * @param jdbcTemplate ferramenta do Spring para executar SQL
+     * @param jdbcTemplate ferramenta do Spring pra rodar SQL
      */
     public SaudeController(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
     /**
-     * Informa se a API e o banco estão funcionando.
+     * Responde se está tudo ok e qual usuário do banco está em uso.
      *
-     * @return um JSON com o status da API e o usuário do banco em uso
+     * @return um JSON com o status e o usuário do banco
      */
     @GetMapping("/saude")
     public Map<String, Object> verificarSaude() {

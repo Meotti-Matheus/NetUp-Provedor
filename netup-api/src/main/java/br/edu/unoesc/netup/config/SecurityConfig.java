@@ -11,15 +11,12 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Configuração de segurança da API do NetUp.
+ * Configuração de segurança da nossa API.
  *
- * <p>O login continua sendo feito pelo Supabase Auth no navegador. Depois do login,
- * o navegador envia o token (JWT) no cabeçalho {@code Authorization: Bearer ...}
- * e esta classe faz o Spring Security conferir a assinatura do token com a
- * chave pública do Supabase, configurada em {@code application.properties}.</p>
- *
- * <p>Rotas públicas: {@code /api/saude} e {@code /api/planos}.
- * Todas as outras exigem um token válido.</p>
+ * O login continua sendo feito pelo Supabase lá no site. Depois que a pessoa entra,
+ * o site manda o token dela junto em cada pedido, e aqui a gente pede pro Spring
+ * conferir se esse token foi mesmo assinado pelo Supabase da NetUp.
+ * Só as rotas de saúde e de planos ficam liberadas sem login.
  *
  * @author Grupo NetUp
  */
@@ -29,16 +26,16 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     /**
-     * Define as regras de acesso de cada rota da API.
+     * Define quais rotas precisam de login e quais são abertas.
      *
-     * @param http objeto do Spring usado para montar as regras de segurança
-     * @return a cadeia de filtros de segurança pronta
-     * @throws Exception se a configuração não puder ser montada
+     * @param http objeto do Spring onde montamos as regras
+     * @return as regras de segurança prontas
+     * @throws Exception se der algum problema ao montar a configuração
      */
     @Bean
     public SecurityFilterChain filtroDeSeguranca(HttpSecurity http) throws Exception {
         http
-            // API sem sessão nem formulário: o CSRF não se aplica (o token vai no cabeçalho)
+            // como o token vai no cabeçalho e não usamos sessão, o csrf não faz sentido aqui
             .csrf(csrf -> csrf.disable())
             .cors(Customizer.withDefaults())
             .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -46,7 +43,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/api/saude", "/api/planos").permitAll()
                 .anyRequest().authenticated())
-            // Confere o token JWT do Supabase em toda requisição protegida
+            // aqui é onde o token do supabase é conferido em todo pedido protegido
             .oauth2ResourceServer(servidor -> servidor.jwt(Customizer.withDefaults()));
 
         return http.build();
