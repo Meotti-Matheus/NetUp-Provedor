@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import br.edu.unoesc.netup.dto.ChamadoResposta;
 import br.edu.unoesc.netup.dto.ContratoResposta;
 import br.edu.unoesc.netup.dto.FaturaResposta;
+import br.edu.unoesc.netup.dto.NovoContratoRequisicao;
 import br.edu.unoesc.netup.dto.NovoChamadoRequisicao;
 import br.edu.unoesc.netup.excecao.RecursoNaoEncontradoException;
 import br.edu.unoesc.netup.model.Contrato;
@@ -138,6 +139,39 @@ public class AreaClienteService {
         return chamadoRepository.findById(idNovoChamado)
                 .map(ChamadoResposta::de)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Não foi possível encontrar o chamado criado."));
+    }
+
+    /**
+     * Contrata um plano pro cliente logado.
+     *
+     * Quem faz o trabalho é a procedure sp_contratar_plano lá no banco: ela confere
+     * se o cliente já tem plano ativo, cria o contrato e gera a primeira fatura. Aqui
+     * a gente só chama ela com CALL e pega o número do contrato que ela devolve.
+     * Se ela recusar, o erro vai pro TratadorDeErros e vira uma mensagem no site.
+     *
+     * @param usuario    quem está logado
+     * @param requisicao plano escolhido, endereço e fidelidade
+     * @return o contrato criado
+     */
+    @Transactional
+    public ContratoResposta contratarPlano(UsuarioLogado usuario, NovoContratoRequisicao requisicao) {
+        prepararCliente(usuario);
+
+        // fidelidade em branco quer dizer sem fidelidade, no banco fica null
+        String fidelidade = (requisicao.fidelidade() == null || requisicao.fidelidade().isBlank())
+                ? null
+                : requisicao.fidelidade().trim();
+
+        Integer idContrato = jdbcTemplate.queryForObject(
+                "CALL public.sp_contratar_plano(?, ?, ?, NULL)",
+                Integer.class,
+                requisicao.idPlano(),
+                requisicao.endereco().trim(),
+                fidelidade);
+
+        return contratoRepository.findById(idContrato)
+                .map(ContratoResposta::de)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Não foi possível encontrar o contrato criado."));
     }
 
     /**

@@ -1,7 +1,10 @@
 package br.edu.unoesc.netup.excecao;
 
+import java.sql.SQLException;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -22,6 +25,46 @@ import br.edu.unoesc.netup.dto.ErroResposta;
 public class TratadorDeErros {
 
     private static final Logger LOG = LoggerFactory.getLogger(TratadorDeErros.class);
+
+    /** Código que o PostgreSQL usa quando o erro veio de um RAISE EXCEPTION nosso. */
+    private static final String ERRO_LEVANTADO_NO_BANCO = "P0001";
+
+    /**
+     * Erros vindos do banco.
+     *
+     * As procedures sp_contratar_plano e sp_registrar_pagamento avisam que algo
+     * não pode com RAISE EXCEPTION, tipo "Você já tem um plano ativo.". Esses erros
+     * chegam aqui com o código P0001, e aí a mensagem é nossa e pode ir pro site
+     * como erro de regra (422). Qualquer outro erro de banco é inesperado e vira 500.
+     *
+     * @param erro o erro que aconteceu
+     * @return a resposta com o código e a mensagem
+     */
+    @ExceptionHandler(DataAccessException.class)
+    public ResponseEntity<ErroResposta> tratarErroDoBanco(DataAccessException erro) {
+        Throwable causa = erro;
+        while (causa != null) {
+            if (causa instanceof SQLException sql && ERRO_LEVANTADO_NO_BANCO.equals(sql.getSQLState())) {
+                return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+                        .body(new ErroResposta(limparMensagemDoBanco(sql.getMessage())));
+            }
+            causa = causa.getCause();
+        }
+        return tratarErroInesperado(erro);
+    }
+
+    /**
+     * O PostgreSQL manda a mensagem assim: "ERROR: Você já tem um plano ativo." e
+     * depois umas linhas dizendo onde foi o erro. Aqui fica só a primeira linha e
+     * sem o "ERROR:" da frente.
+     *
+     * @param mensagem a mensagem completa do banco
+     * @return só o texto que escrevemos no RAISE EXCEPTION
+     */
+    private String limparMensagemDoBanco(String mensagem) {
+        String primeiraLinha = mensagem.lines().findFirst().orElse("").trim();
+        return primeiraLinha.replaceFirst("^[A-ZÇÃÉ]+:\\s*", "");
+    }
 
     /**
      * Erros do próprio sistema. Cada um já sabe o seu código HTTP.

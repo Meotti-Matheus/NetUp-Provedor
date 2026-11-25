@@ -27,7 +27,7 @@ async function carregarPlanos() {
           <span>${p.velocidadeDownload} Mbps download · ${p.velocidadeUpload} Mbps upload</span>
         </div>
         <p class="plano-preco">${dinheiro(p.valorMensal)}<small>/mês</small></p>
-        <a href="login.html" class="botao botao-contorno">Assinar</a>
+        <a href="area.html?plano=${p.id}" class="botao botao-contorno">Assinar</a>
       </article>`).join('');
   } catch (erro) {
     lista.innerHTML = '<p class="carregando">Não foi possível carregar os planos agora. Tente recarregar a página.</p>';

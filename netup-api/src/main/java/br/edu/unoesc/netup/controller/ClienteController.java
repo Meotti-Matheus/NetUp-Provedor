@@ -16,6 +16,7 @@ import br.edu.unoesc.netup.dto.ChamadoResposta;
 import br.edu.unoesc.netup.dto.ContratoResposta;
 import br.edu.unoesc.netup.dto.FaturaResposta;
 import br.edu.unoesc.netup.dto.NovoChamadoRequisicao;
+import br.edu.unoesc.netup.dto.NovoContratoRequisicao;
 import br.edu.unoesc.netup.seguranca.UsuarioLogado;
 import br.edu.unoesc.netup.service.AreaClienteService;
 import jakarta.validation.Valid;
@@ -51,6 +52,21 @@ public class ClienteController {
         return areaClienteService.buscarContratoAtual(UsuarioLogado.de(token))
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    /**
+     * Contrata um plano. Devolve 201 com o contrato novo, ou 422 se o banco recusar
+     * (por exemplo, quando o cliente já tem um plano ativo).
+     *
+     * @param token      token de quem está logado
+     * @param requisicao plano, endereço e fidelidade
+     * @return o contrato criado
+     */
+    @PostMapping("/contrato")
+    public ResponseEntity<ContratoResposta> contratarPlano(@AuthenticationPrincipal Jwt token,
+            @Valid @RequestBody NovoContratoRequisicao requisicao) {
+        ContratoResposta criado = areaClienteService.contratarPlano(UsuarioLogado.de(token), requisicao);
+        return ResponseEntity.status(HttpStatus.CREATED).body(criado);
     }
 
     /**

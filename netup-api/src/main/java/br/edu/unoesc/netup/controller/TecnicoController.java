@@ -7,12 +7,14 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.edu.unoesc.netup.dto.ChamadoTecnicoResposta;
+import br.edu.unoesc.netup.dto.FaturaTecnicoResposta;
 import br.edu.unoesc.netup.dto.MudancaStatusRequisicao;
 import br.edu.unoesc.netup.seguranca.UsuarioLogado;
 import br.edu.unoesc.netup.service.AreaTecnicoService;
@@ -63,5 +65,29 @@ public class TecnicoController {
     public ChamadoTecnicoResposta mudarStatus(@AuthenticationPrincipal Jwt token, @PathVariable Integer id,
             @Valid @RequestBody MudancaStatusRequisicao requisicao) {
         return areaTecnicoService.mudarStatus(UsuarioLogado.de(token), id, requisicao.status());
+    }
+
+    /**
+     * Lista as faturas que ainda não foram pagas.
+     *
+     * @param token token de quem está logado
+     * @return as faturas em aberto
+     */
+    @GetMapping("/faturas")
+    public List<FaturaTecnicoResposta> listarFaturas(@AuthenticationPrincipal Jwt token) {
+        return areaTecnicoService.listarFaturasEmAberto(UsuarioLogado.de(token));
+    }
+
+    /**
+     * Registra o pagamento de uma fatura. É POST porque registra uma coisa nova
+     * (o pagamento), não é só trocar um campo.
+     *
+     * @param token token de quem está logado
+     * @param id    número da fatura
+     * @return a fatura já paga
+     */
+    @PostMapping("/faturas/{id}/pagamento")
+    public FaturaTecnicoResposta registrarPagamento(@AuthenticationPrincipal Jwt token, @PathVariable Integer id) {
+        return areaTecnicoService.registrarPagamento(UsuarioLogado.de(token), id);
     }
 }

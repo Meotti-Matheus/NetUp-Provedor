@@ -939,6 +939,20 @@ a {
     margin-top: 12px;
 }
 
+/* formulário de contratar plano, dentro da caixa "Seu plano" */
+#form-contrato input {
+    background: var(--fundo);
+}
+
+#form-contrato .botao {
+    align-self: flex-start;
+}
+
+/* botão de registrar pagamento não quebra em duas linhas na tabela */
+.tabela .botao-pequeno {
+    white-space: nowrap;
+}
+
 /* ajustes pra celular e tablet */
 @media (max-width: 900px) {
     .hero {
