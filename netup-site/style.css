@@ -953,6 +953,16 @@ a {
     white-space: nowrap;
 }
 
+/* relatórios: a descrição fica colada na tabela */
+#relatorio-descricao {
+    font-size: 14px;
+}
+
+/* tabelas de relatório têm muitas colunas, o texto não quebra e a tabela rola pro lado */
+#relatorio-conteudo .tabela td {
+    white-space: nowrap;
+}
+
 /* ajustes pra celular e tablet */
 @media (max-width: 900px) {
     .hero {

@@ -277,9 +277,9 @@ function prepararPainelTecnico() {
     const mensagem = $('#mensagem-tecnico');
 
     // troca o filtro marcado e recarrega a lista
-    document.querySelectorAll('.filtro').forEach((botao) => {
+    document.querySelectorAll('.filtro:not(.relatorio-aba)').forEach((botao) => {
         botao.addEventListener('click', () => {
-            document.querySelectorAll('.filtro').forEach((b) => {
+            document.querySelectorAll('.filtro:not(.relatorio-aba)').forEach((b) => {
                 b.classList.toggle('ativo', b === botao);
                 b.setAttribute('aria-pressed', b === botao);
             });
@@ -371,6 +371,102 @@ function prepararFaturasTecnico() {
     });
 }
 
+// relatórios da área do técnico
+
+// cada relatório diz o que ele mostra e quais colunas da resposta aparecem na tabela
+// o formato diz como mostrar o valor: data, dinheiro ou texto normal
+const RELATORIOS = {
+    'vencimentos': {
+        descricao: 'Faturas de contratos ativos que vencem nos próximos 10 dias.',
+        colunas: [
+            ['Fatura', 'fatura', 'numero-fatura'], ['Cliente', 'cliente'], ['CPF/CNPJ', 'cpfCnpj'],
+            ['Endereço', 'endereco'], ['Plano', 'plano'], ['Velocidade', 'velocidadeConexao'],
+            ['Valor', 'valor', 'dinheiro'], ['Vencimento', 'dataVencimento', 'data'],
+        ],
+    },
+    'chamados-pendentes': {
+        descricao: 'Chamados abertos ou em andamento dos últimos 30 dias.',
+        colunas: [
+            ['Chamado', 'numeroChamado', 'numero-fatura'], ['Cliente', 'cliente'], ['Endereço', 'endereco'],
+            ['Problema', 'tipoProblema'], ['Status', 'status', 'chamado'],
+            ['Técnico', 'tecnicoResponsavel'], ['Aberto em', 'dataAbertura', 'data'],
+        ],
+    },
+    'clientes-planos': {
+        descricao: 'Todos os contratos com o cliente e o plano.',
+        colunas: [
+            ['Cliente', 'cliente'], ['CPF/CNPJ', 'cpfCnpj'], ['Endereço', 'enderecoInstalacao'],
+            ['Contrato', 'status'], ['Plano', 'plano'], ['Download', 'velocidadeDownload', 'mbps'],
+            ['Upload', 'velocidadeUpload', 'mbps'], ['Mensalidade', 'valorMensal', 'dinheiro'],
+        ],
+    },
+    'desempenho-planos': {
+        descricao: 'Quantos clientes ativos cada plano tem e quanto ele fatura por mês.',
+        colunas: [
+            ['Plano', 'plano'], ['Clientes ativos', 'totalClientesAtivos'],
+            ['Faturamento mensal', 'faturamentoMensalTotal', 'dinheiro'],
+            ['Download médio', 'velocidadeMediaDownload', 'mbps'],
+        ],
+    },
+};
+
+// transforma o valor conforme o formato da coluna
+function formatar(valor, formato) {
+    if (valor === null || valor === undefined) return '—';
+    switch (formato) {
+        case 'data': return data(valor);
+        case 'dinheiro': return dinheiro(valor);
+        case 'mbps': return `${valor} Mbps`;
+        case 'numero-fatura': return `#${valor}`;
+        case 'chamado': return etiqueta(valor, COR_CHAMADO[valor] || 'neutra');
+        default: return esc(valor);
+    }
+}
+
+async function carregarRelatorio(nome) {
+    const relatorio = RELATORIOS[nome];
+    const caixa = $('#relatorio-conteudo');
+    $('#relatorio-descricao').textContent = relatorio.descricao;
+    caixa.innerHTML = '<p class="vazio">Carregando...</p>';
+
+    try {
+        const linhas = await chamarApi(`/api/tecnico/relatorios/${nome}`);
+
+        if (!linhas.length) {
+            caixa.innerHTML = '<p class="vazio">Nada pra mostrar nesse relatório agora.</p>';
+            return;
+        }
+
+        // valores de dinheiro ficam alinhados à direita, igual na tabela de faturas
+        const classe = (formato) => (formato === 'dinheiro' ? ' class="numero"' : '');
+        const cabecalho = relatorio.colunas.map(([titulo, , formato]) => `<th${classe(formato)}>${titulo}</th>`).join('');
+        const corpo = linhas.map((linha) => `
+            <tr>${relatorio.colunas.map(([, campo, formato]) => `<td${classe(formato)}>${formatar(linha[campo], formato)}</td>`).join('')}</tr>`).join('');
+
+        caixa.innerHTML = `
+            <div class="tabela-rolagem">
+                <table class="tabela">
+                    <thead><tr>${cabecalho}</tr></thead>
+                    <tbody>${corpo}</tbody>
+                </table>
+            </div>`;
+    } catch (erro) {
+        caixa.innerHTML = `<p class="vazio">${esc(erro.message)}</p>`;
+    }
+}
+
+function prepararRelatorios() {
+    document.querySelectorAll('.relatorio-aba').forEach((aba) => {
+        aba.addEventListener('click', () => {
+            document.querySelectorAll('.relatorio-aba').forEach((a) => {
+                a.classList.toggle('ativo', a === aba);
+                a.setAttribute('aria-pressed', a === aba);
+            });
+            carregarRelatorio(aba.dataset.relatorio);
+        });
+    });
+}
+
 function mostrarTecnico(usuario) {
     $('#tipo-conta').textContent = 'Área do técnico';
     $('#saudacao').textContent = `Olá, ${usuario.nome}!`;
@@ -381,8 +477,10 @@ function mostrarTecnico(usuario) {
 
     prepararPainelTecnico();
     prepararFaturasTecnico();
+    prepararRelatorios();
     carregarChamadosTecnico();
     carregarFaturasTecnico();
+    carregarRelatorio('vencimentos');
 }
 
 // começo de tudo quando a página abre

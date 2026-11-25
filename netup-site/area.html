@@ -111,6 +111,23 @@
                 <p class="vazio">Carregando...</p>
             </div>
         </section>
+
+        <!-- relatórios, cada botão lê uma view do banco -->
+        <section class="bloco">
+            <div class="bloco-cabeca">
+                <h2>Relatórios</h2>
+                <div class="filtros" role="group" aria-label="Escolher relatório">
+                    <button type="button" class="filtro relatorio-aba ativo" data-relatorio="vencimentos" aria-pressed="true">Vencimentos</button>
+                    <button type="button" class="filtro relatorio-aba" data-relatorio="chamados-pendentes" aria-pressed="false">Chamados pendentes</button>
+                    <button type="button" class="filtro relatorio-aba" data-relatorio="clientes-planos" aria-pressed="false">Clientes e planos</button>
+                    <button type="button" class="filtro relatorio-aba" data-relatorio="desempenho-planos" aria-pressed="false">Desempenho dos planos</button>
+                </div>
+            </div>
+            <p id="relatorio-descricao" class="vazio"></p>
+            <div id="relatorio-conteudo">
+                <p class="vazio">Carregando...</p>
+            </div>
+        </section>
     </main>
 
     <script type="module" src="js/area.js"></script>
