@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NetUp — Internet Fibra Óptica</title>
+    <title>NetUp — Internet fibra óptica</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -16,77 +16,110 @@
         <a href="#inicio" class="logo">NetUp<span class="cursor">_</span></a>
         <nav class="menu">
             <a href="#planos">Planos</a>
-            <a href="#vantagens">Vantagens</a>
+            <a href="#como-funciona">Como funciona</a>
             <a href="#contato">Contato</a>
         </nav>
-        <a href="login.html" class="botao">Área do cliente</a>
+        <a href="login.html" class="botao botao-contorno">Área do cliente</a>
     </header>
 
     <main>
+        <!-- primeira parte da página, a faixa azul com as fibras -->
         <section id="inicio" class="hero">
-            <p class="etiqueta">// provedor de internet</p>
-            <h1>Internet fibra óptica<br>sem enrolação.</h1>
-            <p class="subtitulo">Velocidade de verdade, fatura online e suporte técnico que acompanha seu chamado do
-                começo ao fim.</p>
-            <div class="acoes">
-                <a href="#planos" class="botao">Ver planos</a>
-                <a href="#contato" class="link-seta">Falar com a gente →</a>
+            <svg class="fibras" viewBox="0 0 600 400" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
+                <g class="fios">
+                    <path d="M0 30 C 260 30, 330 200, 520 200" />
+                    <path d="M0 110 C 260 110, 330 200, 520 200" />
+                    <path d="M0 175 C 260 175, 330 200, 520 200" />
+                    <path d="M0 235 C 260 235, 330 200, 520 200" />
+                    <path d="M0 300 C 260 300, 330 200, 520 200" />
+                    <path d="M0 375 C 260 375, 330 200, 520 200" />
+                </g>
+                <g class="pulsos">
+                    <path d="M0 30 C 260 30, 330 200, 520 200" />
+                    <path d="M0 110 C 260 110, 330 200, 520 200" />
+                    <path d="M0 175 C 260 175, 330 200, 520 200" />
+                    <path d="M0 235 C 260 235, 330 200, 520 200" />
+                    <path d="M0 300 C 260 300, 330 200, 520 200" />
+                    <path d="M0 375 C 260 375, 330 200, 520 200" />
+                </g>
+                <circle class="anel" cx="530" cy="200" r="22" />
+                <circle class="ponto" cx="530" cy="200" r="9" />
+                <text class="rotulo" x="530" y="250">sua casa</text>
+            </svg>
+
+            <div class="hero-texto">
+                <p class="hero-local">São Miguel do Oeste e região</p>
+                <h1>Internet rápida, estável e sem complicação.</h1>
+                <p class="hero-sub">Fibra óptica até a sua casa, fatura online e chamado técnico que você acompanha pelo
+                    site.</p>
+                <div class="hero-acoes">
+                    <a href="#planos" class="botao">Ver planos</a>
+                    <a href="login.html" class="link">Já sou cliente</a>
+                </div>
             </div>
         </section>
 
-        <div class="faixa">
-            <div class="faixa-texto">
-                <span>● 100% FIBRA ÓPTICA</span><span>● ATÉ 1 GIGA</span><span>● FATURA ONLINE</span><span>● SUPORTE
-                    TÉCNICO</span>
-                <span>● 100% FIBRA ÓPTICA</span><span>● ATÉ 1 GIGA</span><span>● FATURA ONLINE</span><span>● SUPORTE
-                    TÉCNICO</span>
-            </div>
-        </div>
-
+        <!-- os planos não estão escritos aqui, eles vem do banco pelo js/planos.js -->
         <section id="planos" class="secao">
-            <h2>Nossos planos</h2>
-            <div class="grade">
-                <article class="card">
-                    <span class="numero">01</span>
-                    <h3>Fibra 300 Mega</h3>
-                    <p class="preco">R$ 99,90<small>/mês</small></p>
-                    <a href="login.html" class="link-seta">Assinar →</a>
-                </article>
-                <article class="card">
-                    <span class="numero">02</span>
-                    <h3>Fibra 500 Mega</h3>
-                    <p class="preco">R$ 129,90<small>/mês</small></p>
-                    <a href="login.html" class="link-seta">Assinar →</a>
-                </article>
-                <article class="card">
-                    <span class="numero">03</span>
-                    <h3>Fibra 1 Giga</h3>
-                    <p class="preco">R$ 219,90<small>/mês</small></p>
-                    <a href="login.html" class="link-seta">Assinar →</a>
-                </article>
+            <div class="secao-cabeca">
+                <h2>Planos</h2>
+                <p>Todos com instalação inclusa e Wi-Fi. A barra mostra a velocidade de download comparada ao plano mais
+                    rápido.</p>
+            </div>
+            <div id="lista-planos" class="planos">
+                <p class="carregando">Carregando planos...</p>
             </div>
         </section>
 
-        <section id="vantagens" class="secao">
-            <h2>Por que a NetUp?</h2>
-            <ul class="lista">
-                <li><span class="numero">01</span> Instalação rápida na sua casa ou empresa</li>
-                <li><span class="numero">02</span> Chamado técnico com acompanhamento online</li>
-                <li><span class="numero">03</span> Faturas e pagamentos na área do cliente</li>
-            </ul>
+        <!-- passo a passo de como virar cliente, por isso tem os números -->
+        <section id="como-funciona" class="secao">
+            <div class="secao-cabeca">
+                <h2>Como funciona</h2>
+            </div>
+            <ol class="passos">
+                <li>
+                    <h3>Crie sua conta</h3>
+                    <p>Nome, CPF ou CNPJ, telefone e e-mail. Leva um minuto.</p>
+                </li>
+                <li>
+                    <h3>Escolha o plano</h3>
+                    <p>O contrato fica salvo na sua área do cliente.</p>
+                </li>
+                <li>
+                    <h3>Receba o técnico</h3>
+                    <p>A instalação é agendada no endereço que você informar.</p>
+                </li>
+                <li>
+                    <h3>Acompanhe tudo online</h3>
+                    <p>Faturas, pagamentos e chamados técnicos em um só lugar.</p>
+                </li>
+            </ol>
         </section>
 
-        <section id="contato" class="secao">
-            <h2>Contato</h2>
-            <p>Telefone: (49) 3000-0000</p>
-            <p>E-mail: contato@netup.com.br</p>
+        <!-- contato -->
+        <section id="contato" class="secao contato">
+            <div>
+                <h2>Fale com a NetUp</h2>
+                <p class="contato-sub">Dúvidas sobre cobertura ou planos? Atendimento de segunda a sábado, das 8h às
+                    18h.</p>
+            </div>
+            <dl class="contato-dados">
+                <dt>Telefone</dt>
+                <dd><a href="tel:+554930000000">(49) 3000-0000</a></dd>
+                <dt>E-mail</dt>
+                <dd><a href="mailto:contato@netup.com.br">contato@netup.com.br</a></dd>
+                <dt>Endereço</dt>
+                <dd>São Miguel do Oeste, SC</dd>
+            </dl>
         </section>
     </main>
 
     <footer class="rodape">
-        <p>© 2026 NetUp — Trabalho de Banco de Dados I · UNOESC</p>
+        <span>NetUp<span class="cursor">_</span></span>
+        <span>Trabalho final — UNOESC, 2026</span>
     </footer>
 
+    <script type="module" src="js/planos.js"></script>
 </body>
 
 </html>
