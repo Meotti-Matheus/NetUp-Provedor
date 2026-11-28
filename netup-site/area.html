@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha área — NetUp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="topo">
+        <a href="index.html" class="logo">NetUp<span class="cursor">_</span></a>
+        <nav class="menu"></nav>
+        <button id="sair" class="botao botao-contorno">Sair</button>
+    </header>
+
+    <!-- faixa azul com o olá -->
+    <section class="area-topo">
+        <p class="area-tipo" id="tipo-conta">Carregando...</p>
+        <h1 id="saudacao"></h1>
+    </section>
+
+    <!-- parte do cliente, fica escondida até o js confirmar que a conta é de cliente -->
+    <main id="painel-cliente" class="area escondido">
+
+        <div class="area-grade">
+            <!-- plano que a pessoa contratou -->
+            <section class="bloco">
+                <h2>Seu plano</h2>
+                <div id="meu-plano">
+                    <p class="vazio">Carregando...</p>
+                </div>
+            </section>
+
+            <!-- chamados técnicos -->
+            <section class="bloco">
+                <div class="bloco-cabeca">
+                    <h2>Chamados</h2>
+                    <button id="botao-novo-chamado" class="botao botao-contorno botao-pequeno">Abrir chamado</button>
+                </div>
+
+                <form id="form-chamado" class="formulario escondido">
+                    <label>Tipo de problema
+                        <select name="tipo_problema" required>
+                            <option value="">Selecione</option>
+                            <option>Sem conexão</option>
+                            <option>Lentidão</option>
+                            <option>Queda frequente</option>
+                            <option>Sem sinal</option>
+                            <option>Troca de roteador</option>
+                            <option>Outro</option>
+                        </select>
+                    </label>
+                    <label>Descreva o problema
+                        <textarea name="descricao" rows="3" required maxlength="500"></textarea>
+                    </label>
+                    <p id="mensagem-chamado" class="mensagem" role="alert"></p>
+                    <div class="form-acoes">
+                        <button type="submit" class="botao">Enviar chamado</button>
+                        <button type="button" id="cancelar-chamado" class="link botao-texto">Cancelar</button>
+                    </div>
+                </form>
+
+                <div id="meus-chamados">
+                    <p class="vazio">Carregando...</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- faturas -->
+        <section class="bloco">
+            <h2>Faturas</h2>
+            <div id="minhas-faturas">
+                <p class="vazio">Carregando...</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- parte do técnico: chamados de todos os clientes -->
+    <main id="painel-tecnico" class="area escondido">
+        <section class="bloco">
+            <div class="bloco-cabeca">
+                <h2>Chamados</h2>
+                <!-- o data-status de cada botão é o que vai pro filtro da API -->
+                <div class="filtros" role="group" aria-label="Filtrar chamados por status">
+                    <button type="button" class="filtro ativo" data-status="" aria-pressed="true">Todos</button>
+                    <button type="button" class="filtro" data-status="Aberto" aria-pressed="false">Abertos</button>
+                    <button type="button" class="filtro" data-status="Em Andamento" aria-pressed="false">Em andamento</button>
+                    <button type="button" class="filtro" data-status="Fechado" aria-pressed="false">Fechados</button>
+                </div>
+            </div>
+
+            <label class="so-meus"><input type="checkbox" id="so-meus"> Mostrar só os meus chamados</label>
+
+            <p id="mensagem-tecnico" class="mensagem" role="alert"></p>
+
+            <div id="chamados-tecnico">
+                <p class="vazio">Carregando...</p>
+            </div>
+        </section>
+
+        <!-- faturas que ainda não foram pagas, de todos os clientes -->
+        <section class="bloco">
+            <h2>Faturas em aberto</h2>
+            <p id="mensagem-faturas" class="mensagem" role="alert"></p>
+            <div id="faturas-tecnico">
+                <p class="vazio">Carregando...</p>
+            </div>
+        </section>
+
+        <!-- relatórios, cada botão lê uma view do banco -->
+        <section class="bloco">
+            <div class="bloco-cabeca">
+                <h2>Relatórios</h2>
+                <div class="filtros" role="group" aria-label="Escolher relatório">
+                    <button type="button" class="filtro relatorio-aba ativo" data-relatorio="vencimentos" aria-pressed="true">Vencimentos</button>
+                    <button type="button" class="filtro relatorio-aba" data-relatorio="chamados-pendentes" aria-pressed="false">Chamados pendentes</button>
+                    <button type="button" class="filtro relatorio-aba" data-relatorio="clientes-planos" aria-pressed="false">Clientes e planos</button>
+                    <button type="button" class="filtro relatorio-aba" data-relatorio="desempenho-planos" aria-pressed="false">Desempenho dos planos</button>
+                </div>
+            </div>
+            <p id="relatorio-descricao" class="vazio"></p>
+            <div id="relatorio-conteudo">
+                <p class="vazio">Carregando...</p>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="js/area.js"></script>
+</body>
+
+</html>
