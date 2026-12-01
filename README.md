@@ -5,9 +5,9 @@
 
 ## Resumo
 
-O **NetUp** é um projeto de banco de dados desenvolvido para representar o funcionamento de um provedor de internet. O sistema reúne informações de clientes, provedores, planos, contratos, faturas e chamados técnicos.
+O **NetUp** é um sistema de gerenciamento para provedores de internet, desenvolvido como trabalho final da disciplina de Banco de Dados I. O projeto reúne um site, uma API em Java e um banco de dados PostgreSQL. Nele, visitantes consultam planos, clientes acompanham contratos, faturas e chamados, e técnicos atualizam chamados, registram pagamentos e consultam relatórios.
 
-A proposta é organizar esses dados em tabelas relacionadas, permitindo cadastrar clientes e seus endereços, registrar os planos oferecidos, acompanhar os contratos e consultar informações sobre pagamentos e atendimentos técnicos.
+O banco organiza os dados de clientes, provedores, planos, contratos, faturas e chamados técnicos. O acesso às informações segue o perfil de cada usuário.
 
 ## Requisitos Funcionais
 
@@ -147,55 +147,40 @@ erDiagram
 
 | Tecnologia | Finalidade |
 |------------|------------|
-| PostgreSQL | Sistema Gerenciador de Banco de Dados |
-| DBeaver | Desenvolvimento, consultas e testes SQL |
-| Visual Paradigm | Modelagem do banco de dados e criação do DER |
-| SQL | Criação das tabelas, relacionamentos e consultas |
-| GitHub | Hospedagem e versionamento do projeto |
+| PostgreSQL e Supabase | Banco de dados e autenticação |
+| Java 21 e Spring Boot | API do sistema |
+| HTML, CSS e JavaScript | Site e áreas de clientes e técnicos |
+| DBeaver e SQL | Consultas, estrutura e regras do banco |
+| Visual Paradigm | Modelagem e diagramas |
+| GitHub | Versionamento do projeto |
 
 ## Estrutura do Repositório
 
 ```text
 NetUp/
-├── Diagrama NetUp e PSQL/
-│   ├── NetUp_Completo.vpp          # Projeto do Visual Paradigm
-│   └── NetUp_SQL_Completo.sql      # Script principal do banco de dados
-│
-├── SQLs/
-│   └── sql_relatorios.sql          # Consultas e relatórios do sistema
-│
-├── Roteiro trabalho/
-│   └── Relatorio1.sql              # Relatório desenvolvido para o projeto
-│
-└── README.md                       # Documentação do projeto
+├── Diagrama NetUp e PSQL/       # Script principal, modelos e diagramas
+├── SQLs/                        # Políticas, procedures, views e consultas
+├── netup-api/                   # API Java e testes automatizados
+├── netup-site/                  # Site, login e áreas de cliente e técnico
+├── backup/                      # Scripts e orientações para backup/restauração
+├── NetUp.vpp                    # Arquivo do Visual Paradigm
+├── NetUp Dicionário de Dados.pdf
+├── NetUp Projeto.jpeg
+└── README.md                    # Documentação do projeto
 ```
 
-## Como Executar
+## Aplicação
 
-1. Crie um banco de dados PostgreSQL chamado `netup`.
-2. Abra o DBeaver e conecte-se ao banco criado.
-3. Execute o script principal:
+O site fica em `netup-site/`, a API em `netup-api/` e os arquivos do banco em `Diagrama NetUp e PSQL/` e `SQLs/`. O banco PostgreSQL usa o Supabase para autenticação e controle de acesso por perfil. Os scripts SQL registram a estrutura, as regras e as consultas usadas pelo sistema.
 
-```text
-Diagrama NetUp e PSQL/NetUp_SQL_Completo.sql
-```
+## Relatórios
 
-4. Para executar as consultas e relatórios, utilize os arquivos:
+Os relatórios da aplicação estão definidos como views em `SQLs/50_views.sql`. O arquivo `SQLs/sql_relatorios.sql` também mantém as consultas originais do trabalho.
 
-```text
-SQLs/sql_relatorios.sql
-Roteiro trabalho/Relatorio1.sql
-```
-
-## Descrição dos relatórios/consultas previstos pelo modelo de negócio
-
-**Relatório 1 (ORDER BY / WHERE):** Listar os clientes com plano ativo cuja fatura vence nos próximos 10 dias, apresentando o nome do cliente, CPF, endereço, plano contratado, velocidade de conexão e data de vencimento. Ordenar pela data de vencimento crescente.
-
-**Relatório 2 (JOIN):** Listar os chamados técnicos abertos nos últimos 30 dias com status 'Aberto' ou 'Em Andamento', exibindo o número do chamado, nome do cliente, endereço, tipo de problema, técnico responsável e data de abertura. Ordenar pela data de abertura crescente.
-
-**Relatório 3 (JOIN):** Listar os clientes e seus respectivos planos contratados, mostrando nome, CPF, endereço de instalação, nome do plano, velocidades de download e upload e valor mensal. Ordenar pelo nome do plano e, em seguida, pelo nome do cliente.
-
-**Relatório 4 (Sumarização):** Mostrar, para cada plano, o total de clientes ativos, o faturamento mensal e a velocidade média de download. Exibir apenas os planos com pelo menos 5 clientes ativos e ordenar pelo faturamento total em ordem decrescente.
+1. Faturas pendentes de contratos ativos que vencem nos próximos 10 dias.
+2. Chamados abertos ou em andamento registrados nos últimos 30 dias.
+3. Contratos dos clientes com plano, endereço de instalação, velocidades e valor mensal.
+4. Contratos ativos, faturamento mensal e velocidade média de download por plano. A view atual não aplica o filtro mínimo de cinco clientes presente na consulta original.
 
 ## Desenvolvedores
 
