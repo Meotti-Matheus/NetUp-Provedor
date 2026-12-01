@@ -187,6 +187,6 @@ Os relatórios da aplicação estão definidos como views em `SQLs/50_views.sql`
 | Nome | Matrícula |
 |------|-----------|
 | Nathan Riffel | 417177 |
-| Pedro Grope | 445992 |
+| Pedro Engelmann Grope | 445992 |
 | Matheus Meotti | 434789 |
 | Leonardo Baron Spier | 446632 |
