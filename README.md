@@ -153,11 +153,12 @@ erDiagram
 
 | Tecnologia | Finalidade |
 |------------|------------|
-| PostgreSQL | Sistema Gerenciador de Banco de Dados |
-| DBeaver | Desenvolvimento, consultas e testes SQL |
-| Visual Paradigm | Modelagem do banco de dados e criação do DER |
-| SQL | Criação das tabelas, relacionamentos e consultas |
-| GitHub | Hospedagem e versionamento do projeto |
+| PostgreSQL e Supabase | Banco de dados e autenticação |
+| Java 21 e Spring Boot | API do sistema |
+| HTML, CSS e JavaScript | Site e áreas de clientes e técnicos |
+| DBeaver e SQL | Consultas, estrutura e regras do banco |
+| Visual Paradigm | Modelagem e diagramas |
+| GitHub | Versionamento do projeto |
 
 ## Estrutura do Repositório
 
